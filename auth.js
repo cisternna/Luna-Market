@@ -1,0 +1,6 @@
+/* auth.js: Login con bloqueo a 3 intentos y logout (RIU 2) */
+'use strict';
+
+function login(e){e.preventDefault();const u=$('#username').value.trim(),pw=$('#password').value,err=$('#login-error');if(!u||!pw){err.textContent='Completar campos faltantes *';return}if(!/^[a-zA-Z0-9]+$/.test(u+pw)){err.textContent='Usa solo letras y números, como en los ejemplos.';return}const count=db.failures[u]||0;if(count>=3){modal('Cuenta bloqueada','Tu cuenta de demostración está bloqueada después de tres intentos incorrectos. Restablece la demostración para repetir la prueba.');return}if(!accounts[u]||accounts[u].password!==pw){db.failures[u]=count+1;persist();if(count+1>=3)modal('Cuenta bloqueada','Ingresaste datos incorrectos tres veces. La cuenta de demostración quedó bloqueada.');err.textContent=!accounts[u]?`El usuario ingresado no existe. Intento ${count+1} de 3.`:`Contraseña incorrecta. Intento ${count+1} de 3.`;return}db.failures[u]=0;persist();auth={...accounts[u],username:u};persistAuth();draft=null;productDraft=null;dirty=false;go('home',true)}
+
+function logout(){const perform=()=>{auth=null;persistAuth();draft=null;productDraft=null;processing=null;dirty=false;db.draft=null;persist();go('login',true)};if(dirty)modal('¿Cerrar sesión sin guardar?','Perderás los cambios que no guardaste.','Cerrar sesión',perform,'Seguir editando');else perform()}
